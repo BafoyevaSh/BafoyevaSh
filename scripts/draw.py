@@ -42,4 +42,4 @@ def header(c):
 
 if __name__ == "__main__":
     for theme, colours in THEMES.items():
-        (ASSETS / f"header-{theme}.svg").write_text(header(colours), encoding="utf-8")
+        (ASSETS / f"flow-{theme}.svg").write_text(header(colours), encoding="utf-8")
