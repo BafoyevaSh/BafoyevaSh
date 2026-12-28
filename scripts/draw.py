@@ -9,11 +9,19 @@ THEMES = {
     "dark": dict(bg="#1B141C", card="#2A202C", ink="#FBEFF3", soft="#BBA8B3", line="#43333F", a="#E58AB3", b="#FF9B7A", on="#2B1A24"),
 }
 CHAT = [
-    ("Who is Shali?", "A software engineer, into backend and AI"),
-    ("What does Shali make?", "Agents that can finish a job"),
-    ("And the code?", "Python, with React and TypeScript in front"),
+    ("Who is Shali?", "A software engineer, mostly backend"),
+    ("What does Shali build?", "APIs, and the AI agents that use them"),
+    ("What is under them?", "Python, FastAPI and PostgreSQL"),
 ]
-TOOLS = ["Python", "FastAPI", "Django", "LangGraph", "MCP", "PostgreSQL", "Redis", "Celery", "React", "TypeScript"]
+WORK = [
+    ("APIs", "Services that answer bad", "input with a clear error"),
+    ("Data", "Files and databases turned", "into tables you can query"),
+    ("AI agents", "They write the SQL, run it", "and answer with a chart"),
+    ("MCP servers", "Tools an agent can call,", "within the person's rights"),
+    ("Live voice", "Speech streamed in and", "turned into text"),
+    ("Tests", "So a bug that is fixed", "stays fixed"),
+]
+TOOLS = ["Python", "FastAPI", "PostgreSQL", "Redis", "LangGraph", "MCP"]
 LOOP = 17
 
 
@@ -58,11 +66,47 @@ def chat(c):
     body = f'''<text x="46" y="222" font-size="112" font-weight="800" letter-spacing="-4" fill="{c["ink"]}">Shali</text>
 <path class="stroke" pathLength="1" d="M52 256C110 238 160 270 214 252S300 246 322 254" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>
 <g font-size="19.5" text-anchor="middle">{bubbles}</g>'''
-    return svg(420, "A chat about Shali: a software engineer, into backend and AI, who makes agents that can finish a job.", c, style, body)
+    return svg(420, "A chat about Shali: a software engineer, mostly backend, who builds APIs and the AI agents that use them.", c, style, body)
+
+
+def glyphs(c):
+    """One small moving sign for each kind of work, drawn in a 72 by 40 box."""
+    def rect(x, y, w, h, cls, delay=0.0, fill="url(#g)"):
+        return f'<rect class="{cls}" style="animation-delay:{delay:.2f}s" x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{fill}"/>'
+
+    ends = f'<circle cx="8" cy="20" r="7" fill="{c["a"]}"/><circle cx="64" cy="20" r="7" fill="{c["b"]}"/>'
+    return [
+        f'<path d="M12 4L2 20L12 36M60 4L70 20L60 36" fill="none" stroke="{c["a"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<circle class="pass" cx="24" cy="20" r="5" fill="{c["b"]}"/>',
+        "".join(rect(0, 2 + n * 14, 72, 8, "fill", n * .3) for n in range(3)),
+        "".join(rect(2 + n * 18, 40 - h, 12, h, "grow", n * .2) for n, h in enumerate((18, 28, 22, 40))),
+        f'<path class="link" d="M18 20H54" stroke="{c["soft"]}" stroke-width="3" stroke-dasharray="6 6"/>{ends}',
+        "".join(rect(n * 11, 20 - h / 2, 6, h, "wave", -n * .23) for n, h in enumerate((14, 30, 40, 22, 36, 26, 12))),
+        f'<path class="tick" pathLength="1" d="M8 21L28 38L64 3" fill="none" stroke="{c["b"]}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+    ]
+
+
+def work(c):
+    """Six cards: what Shali does on the backend."""
+    style = """
+rect,path,circle{transform-box:fill-box}
+.pass{animation:pass 1.4s ease-in-out infinite alternate}@keyframes pass{to{transform:translateX(24px)}}
+.fill{transform-origin:0 0;animation:fill 4s ease-out infinite both}@keyframes fill{0%{transform:scaleX(.1)}35%,90%{transform:none}100%{transform:scaleX(.1)}}
+.grow{transform-origin:0 100%;animation:grow 4s ease-out infinite both}@keyframes grow{0%{transform:scaleY(.1)}30%,90%{transform:none}100%{transform:scaleY(.1)}}
+.link{animation:link .8s linear infinite}@keyframes link{to{stroke-dashoffset:-12}}
+.wave{transform-origin:50% 50%;animation:wave .7s ease-in-out infinite alternate}@keyframes wave{to{transform:scaleY(.3)}}
+.tick{stroke-dasharray:1;animation:tick 4s ease-out infinite both}@keyframes tick{0%{stroke-dashoffset:1}25%,100%{stroke-dashoffset:0}}"""
+    cards = ""
+    for i, ((name, one, two), glyph) in enumerate(zip(WORK, glyphs(c))):
+        x, y = 24 + i % 3 * 324, 24 + i // 3 * 208
+        cards += (f'<g transform="translate({x} {y})"><rect width="304" height="188" rx="16" fill="{c["card"]}" stroke="{c["line"]}"/>'
+                  f'<g transform="translate(24 24)">{glyph}</g><text x="24" y="106" font-size="25" font-weight="700" fill="{c["ink"]}">{name}</text>'
+                  f'<text font-size="18.5" fill="{c["soft"]}"><tspan x="24" y="138">{one}</tspan><tspan x="24" y="163">{two}</tspan></text></g>')
+    return svg(444, "What Shali does on the backend: " + ", ".join(w[0] for w in WORK), c, style, cards)
 
 
 def tools(c):
-    """A ribbon of tools that never stops; two copies in a row hide the seam."""
+    """A ribbon of tools that never stops; three copies in a row hide the seam."""
     x, pills = 0, ""
     for i, tool in enumerate(TOOLS):
         w = len(tool) * 14 + 52
@@ -70,12 +114,12 @@ def tools(c):
         pills += (f'<rect x="{x}" y="22" width="{w}" height="56" rx="28" {look}/>'
                   f'<text x="{x + w / 2}" y="58" fill="{c["on"] if i % 3 == 0 else c["ink"]}">{tool}</text>')
         x += w + 16
-    style = f".ribbon{{animation:ribbon 32s linear infinite}}@keyframes ribbon{{to{{transform:translateX(-{x}px)}}}}"
-    body = f'''<g class="ribbon" font-size="23" font-weight="600" text-anchor="middle">{pills}<g transform="translate({x})">{pills}</g></g>'''
+    style = f".ribbon{{animation:ribbon 20s linear infinite}}@keyframes ribbon{{to{{transform:translateX(-{x}px)}}}}"
+    body = f'''<g class="ribbon" font-size="23" font-weight="600" text-anchor="middle">{pills}<g transform="translate({x})">{pills}</g><g transform="translate({2 * x})">{pills}</g></g>'''
     return svg(100, "Tools: " + ", ".join(TOOLS), c, style, body)
 
 
 if __name__ == "__main__":
     for theme, colours in THEMES.items():
-        for name, draw in (("chat", chat), ("tools", tools)):
+        for name, draw in (("chat", chat), ("work", work), ("tools", tools)):
             (ASSETS / f"{name}-{theme}.svg").write_text(draw(colours), encoding="utf-8")
