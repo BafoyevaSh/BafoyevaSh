@@ -1,11 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-  <img alt="Shali, software engineer: Python backends and AI agents" src="assets/header-light.svg" width="100%">
+  <img alt="Shali, software engineer. A request becomes a plan, is confirmed once, and its steps are done." src="assets/header-light.svg" width="100%">
 </picture>
 
 I write the backend, connect it to a language model, and build the screen people use it on. Most of my work now is AI assistants that act inside business software: they read data, prepare a change, and wait for a person to confirm it.
 
 ## What I work with
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
+  <img alt="The layers I work on: screen, API, agent, jobs and data" src="assets/stack-light.svg" width="100%">
+</picture>
 
 | Area | Tools | What I do with them |
 | --- | --- | --- |
